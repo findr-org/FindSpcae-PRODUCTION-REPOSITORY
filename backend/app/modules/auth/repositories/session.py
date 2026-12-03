@@ -129,7 +129,6 @@ class AuthSessionRepository:
         await db.delete(session)
         await db.flush()
 
-
     @staticmethod
     async def update_revoked_at_by_account_id(
         db: AsyncSession,
@@ -151,9 +150,7 @@ class AuthSessionRepository:
         )
 
         if exclude_session_id is not None:
-            query = query.where(
-                AuthSession.id != exclude_session_id
-            )
+            query = query.where(AuthSession.id != exclude_session_id)
 
         result = await db.execute(query)
 

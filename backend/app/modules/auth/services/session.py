@@ -168,9 +168,7 @@ class SessionService:
 
         access_token_duration = timedelta(
             minutes=(
-                60
-                if settings.ENV == "dev"
-                else settings.ACCESS_TOKEN_EXPIRE_MINUTES
+                60 if settings.ENV == "dev" else settings.ACCESS_TOKEN_EXPIRE_MINUTES
             )
         )
 
@@ -275,10 +273,7 @@ class SessionService:
         now = datetime.now(timezone.utc)
 
         # Validate record associations
-        if (
-            session.account_id != account.id
-            or token_record.session_id != session.id
-        ):
+        if session.account_id != account.id or token_record.session_id != session.id:
             raise ApplicationError(
                 category=ErrorCategory.UNAUTHENTICATED,
                 code="INVALID_REFRESH_TOKEN",
@@ -341,9 +336,7 @@ class SessionService:
             )
 
         # Recover original sliding session duration
-        original_session_duration = (
-            session.expires_at - session.last_activity_at
-        )
+        original_session_duration = session.expires_at - session.last_activity_at
 
         # Consume the existing refresh token
         token_record.consumed_at = now
@@ -365,9 +358,7 @@ class SessionService:
         # Generate replacement refresh token
         generated_refresh_token = generate_refresh_token()
 
-        hashed_refresh_token = hash_refresh_token(
-            generated_refresh_token
-        )
+        hashed_refresh_token = hash_refresh_token(generated_refresh_token)
 
         new_refresh_token = AuthRefreshToken(
             session_id=session.id,
@@ -388,15 +379,11 @@ class SessionService:
 
         access_token_duration = timedelta(
             minutes=(
-                60
-                if settings.ENV == "dev"
-                else settings.ACCESS_TOKEN_EXPIRE_MINUTES
+                60 if settings.ENV == "dev" else settings.ACCESS_TOKEN_EXPIRE_MINUTES
             )
         )
 
-        remaining_session_duration = (
-            session.expires_at - datetime.now(timezone.utc)
-        )
+        remaining_session_duration = session.expires_at - datetime.now(timezone.utc)
 
         expires_in = int(
             min(
@@ -688,12 +675,10 @@ class SessionService:
             active_at=now if payload.active_only else None,
         )
 
-        total_count, active_count = (
-            await AuthSessionRepository.count_by_account_id(
-                db=db,
-                account_id=account.id,
-                active_at=now,
-            )
+        total_count, active_count = await AuthSessionRepository.count_by_account_id(
+            db=db,
+            account_id=account.id,
+            active_at=now,
         )
 
         session_responses = [
@@ -706,10 +691,7 @@ class SessionService:
                 expires_at=session.expires_at,
                 revoked_at=session.revoked_at,
                 is_current=session.id == payload.current_session_id,
-                is_active=(
-                    session.revoked_at is None
-                    and session.expires_at > now
-                ),
+                is_active=(session.revoked_at is None and session.expires_at > now),
             )
             for session in sessions
         ]

@@ -21,7 +21,17 @@ from app.modules.auth.schemas.session import (
 from app.modules.auth.schemas.verification import (
     VerificationChallengeResponse,
     VerificationChallengeIssueRequest,
-    VerificationChallengeResendRequest
+    VerificationChallengeResendRequest,
+    VerificationConfirmRequest,
+    VerificationResponse,
+    VerificationChallengeInvalidateRequest,
+    VerificationPendingChallengesInvalidateRequest,
+    VerificationPendingChallengesInvalidateResponse,
+)
+
+from app.modules.auth.schemas.registration import (
+    RegistrationRequest,
+    RegistrationResponse,
 )
 
 __all__ = [
@@ -39,10 +49,16 @@ __all__ = [
     "SessionListRequest",
     "SessionResponse",
     "SessionListResponse",
-
-
     # Verification
     "VerificationChallengeResponse",
     "VerificationChallengeIssueRequest",
-    "VerificationChallengeResendRequest"
+    "VerificationChallengeResendRequest",
+    "VerificationConfirmRequest",
+    "VerificationResponse",
+    "VerificationChallengeInvalidateRequest",
+    "VerificationPendingChallengesInvalidateRequest",
+    "VerificationPendingChallengesInvalidateResponse",
+    # Registration
+    "RegistrationRequest",
+    "RegistrationResponse",
 ]

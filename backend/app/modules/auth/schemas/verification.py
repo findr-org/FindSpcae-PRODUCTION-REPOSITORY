@@ -53,9 +53,10 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.auth.enums import VerificationPurpose
+from app.infrastructure.config import settings
 
 
 class InputBase(BaseModel):
@@ -84,10 +85,40 @@ class VerificationChallengeResponse(OutputBase):
     resend_available_at: datetime
 
 
-
 class VerificationChallengeResendRequest(InputBase):
-    challenge_id : UUID
-    email_id : UUID
-    purpose : VerificationPurpose
+    challenge_id: UUID
+    email_id: UUID
+    purpose: VerificationPurpose
 
 
+class VerificationConfirmRequest(InputBase):
+    challenge_id: UUID
+    email_id: UUID
+    purpose: VerificationPurpose
+    verification_code: str = Field(
+        max_length=settings.OTP_LENGTH, min_length=settings.OTP_LENGTH
+    )
+
+
+class VerificationResponse(OutputBase):
+    challenge_id: UUID
+    email_id: UUID
+    purpose: VerificationPurpose
+    verified_at: datetime
+
+
+class VerificationChallengeInvalidateRequest(InputBase):
+    challenge_id: UUID
+    email_id: UUID
+    purpose: VerificationPurpose
+
+
+class VerificationPendingChallengesInvalidateRequest(InputBase):
+    email_id: UUID
+    purpose: VerificationPurpose
+
+
+class VerificationPendingChallengesInvalidateResponse(OutputBase):
+    email_id: UUID
+    purpose: VerificationPurpose
+    invalidated_count: int
