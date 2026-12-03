@@ -69,6 +69,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.auth.schemas import (
     VerificationChallengeIssueRequest,
     VerificationChallengeResponse,
+    VerificationChallengeResendRequest,
 )
 
 from app.modules.auth.models import AuthVerificationChallenge
@@ -87,6 +88,7 @@ from app.infrastructure.security import (
     generate_otp,
     hash_otp,
 )
+
 
 
 logger = get_logger(__name__)
@@ -241,3 +243,95 @@ class VerificationService:
             expires_at=challenge.expires_at,
             resend_available_at=resend_available_at,
         )
+
+
+    @staticmethod
+    async def resend_challenge(
+        db : AsyncSession,
+        payload : VerificationChallengeResendRequest,
+        email_engine : EmailEngine
+    ):
+        email = await AuthEmailRepository.get_by_id(
+            db = db ,
+            email_id = payload.email_id,
+            lock = True
+        )
+
+        if email is None:
+            raise ApplicationError(
+                category = ErrorCategory.NOT_FOUND,
+                code = "EMAIL_NOT_FOUND",
+                message = "Email address does not exist"
+            )
+
+        challenge = await AuthVerificationChallengeRepository.get_by_id(
+            db = db,
+            challenge_id = payload.challenge_id,
+            lock = True
+        )
+
+
+        if challenge is None:
+            raise ApplicationError(
+                category = ErrorCategory.NOT_FOUND,
+                code = "VERIFICATION_CHALLENGE_NOT_FOUND",
+                message = "Verification challenge does not exist"
+            )
+
+
+        
+        if (
+            challenge.email_id != email.id and
+            challenge.purpose != payload.purpose
+        ):
+            raise ApplicationError(
+                category = ErrorCategory.NOT_FOUND,
+                code = "VERIFICATION_CHALLENGE_NOT_FOUND",
+                message = "Verification challenge does not exist"
+            )
+
+
+        if challenge.consumed_at is not None:
+            raise ApplicationError(
+                category = ErrorCategory.CONFLICT,
+                code = "VERIFICATION_CHALLENGE_CONSUMED",
+                message = "Verification challenge has already been consumed"
+            )
+
+
+        if challenge.invalidated_at is not None:
+            raise ApplicationError(
+                category=ErrorCategory.CONFLICT,
+                code="VERIFICATION_CHALLENGE_INVALIDATED",
+                message="Verification challenge is no longer valid"
+            )
+
+
+        issue_payload = VerificationChallengeIssueRequest(
+            email_id = email.id,
+            purpose = challenge.purpose
+        )
+
+        #reuse the issuing logic instead of reimplementing the same operation
+        response = await VerificationService.issue_challenge(
+            db = db ,
+            payload = issue_payload,
+            email_engine = email_engine
+        )
+
+
+
+        logger.info(
+            "Verification challenge replacement prepared | "
+            "previous_challenge_id=%s | "
+            "new_challenge_id=%s | email_id=%s | purpose=%s",
+            challenge.id,
+            response.challenge_id,
+            email.id,
+            challenge.purpose.value
+        )
+
+
+        return response
+
+

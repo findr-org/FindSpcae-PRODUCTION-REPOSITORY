@@ -82,3 +82,12 @@ class VerificationChallengeResponse(OutputBase):
     purpose: VerificationPurpose
     expires_at: datetime
     resend_available_at: datetime
+
+
+
+class VerificationChallengeResendRequest(InputBase):
+    challenge_id : UUID
+    email_id : UUID
+    purpose : VerificationPurpose
+
+
