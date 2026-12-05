@@ -147,56 +147,38 @@ class AccountService:
 
         return account
 
-
-
     @staticmethod
     def ensure_authentication_eligible(
-        account : AuthAccount
-    ):
+        account: AuthAccount,
+    ) -> None:
         account_status = account.status
 
         if account_status == AccountStatus.ACTIVE:
-            return 
+            return
 
         if account_status == AccountStatus.PENDING:
             raise ApplicationError(
                 category=ErrorCategory.UNAUTHENTICATED,
-                message = "account has not completed activation",
-                code = "ACCOUNT_PENDING"
+                code="ACCOUNT_PENDING",
+                message="Account has not completed activation.",
             )
 
-
-
-        
         if account_status == AccountStatus.SUSPENDED:
             raise ApplicationError(
                 category=ErrorCategory.UNAUTHENTICATED,
-                message = "account is currently suspended",
-                code = "ACCOUNT_SUSPENDED"
+                code="ACCOUNT_SUSPENDED",
+                message="Account is currently suspended.",
             )
 
-
-
-        
         if account_status == AccountStatus.DISABLED:
             raise ApplicationError(
-                category=ErrorCategory.FORBIDDEN,
-                message = "account has been disabled",
-                code = "ACCOUNT_DISABLED"
-            )
-
-            
-
-
-        if account_status not in [status.value for status in AccountStatus]:
-            raise ApplicationError(
                 category=ErrorCategory.UNAUTHENTICATED,
-                message = "account is not eligible for authentication",
-                code = "ACCOUNT_NOT_ELIGIBLE"
+                code="ACCOUNT_DISABLED",
+                message="Account has been disabled.",
             )
 
-
-
-        return None
-
-    
+        raise ApplicationError(
+            category=ErrorCategory.UNAUTHENTICATED,
+            code="ACCOUNT_NOT_ELIGIBLE",
+            message="Account is not eligible for authentication.",
+        )
