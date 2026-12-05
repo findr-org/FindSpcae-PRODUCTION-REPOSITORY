@@ -182,3 +182,43 @@ class AccountService:
             code="ACCOUNT_NOT_ELIGIBLE",
             message="Account is not eligible for authentication.",
         )
+
+
+
+    @staticmethod
+    def ensure_recovery_eligible(
+        db : AsyncSession,
+        account : AuthAccount
+    ):
+
+        if (
+            account.status == AccountStatus.PENDING
+            or account.status == AccountStatus.ACTIVE
+        ):
+            return None
+
+
+        if account.status == AccountStatus.SUSPENDED:
+            raise ApplicationError(
+                category=ErrorCategory.FORBIDDEN,
+                code = "ACCOUNT_SUSPENDED",
+                message = "account has been suspended"
+            )
+
+
+
+        
+        if account.status == AccountStatus.DISABLED:
+            raise ApplicationError(
+                category=ErrorCategory.FORBIDDEN,
+                code = "ACCOUNT_DISABLED",
+                message = "account has been disabled "
+            )
+
+
+
+        raise ApplicationError(
+                category=ErrorCategory.UNAUTHENTICATED,
+                code="ACCOUNT_NOT_ELIGIBLE",
+                message="Account is not eligible for recovery",
+        )
