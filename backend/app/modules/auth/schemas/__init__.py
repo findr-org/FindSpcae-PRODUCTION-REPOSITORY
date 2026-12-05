@@ -29,6 +29,9 @@ from app.modules.auth.schemas.verification import (
     VerificationPendingChallengesInvalidateResponse,
 )
 
+from app.modules.auth.schemas.account import (
+    AccountCreateRequest
+)
 from app.modules.auth.schemas.registration import (
     RegistrationRequest,
     RegistrationResponse,
@@ -58,6 +61,8 @@ __all__ = [
     "VerificationChallengeInvalidateRequest",
     "VerificationPendingChallengesInvalidateRequest",
     "VerificationPendingChallengesInvalidateResponse",
+    #
+    "AccountCreateRequest",
     # Registration
     "RegistrationRequest",
     "RegistrationResponse",

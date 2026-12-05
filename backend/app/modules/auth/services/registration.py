@@ -250,12 +250,13 @@ class RegistrationService:
     @staticmethod
     async def confirm_registration(
         db : AsyncSession,
-        payload : 
-    )
+        payload : str
+    ):
+        pass
 
 
 
 
-
+#IMPLEMENTATION PAUSED 
 
         
